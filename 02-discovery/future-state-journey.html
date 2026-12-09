@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <title>RouteLogic | Future-State Dispatcher Journey</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #132337;
+      --muted: #64748b;
+      --line: #dce5ed;
+      --paper: #f4f7fa;
+      --white: #fff;
+      --navy: #101c2c;
+      --teal: #087f82;
+      --teal-light: #e4f5f2;
+      --amber: #a45b0b;
+      --amber-light: #fff2df;
+      --blue: #426caa;
+      --blue-light: #eaf1fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 48px));
+      margin: 36px auto;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 24px 70px rgb(16 28 44 / 9%);
+    }
+
+    .hero {
+      position: relative;
+      padding: 42px 48px 36px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 92% 18%, rgb(39 180 164 / 22%), transparent 32%),
+        linear-gradient(120deg, #101c2c 4%, #18394a 100%);
+      color: white;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #8ce0d4;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      letter-spacing: -.04em;
+      line-height: 1.08;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: #d4e2eb;
+      font-size: 16px;
+    }
+
+    .persona {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 20px;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgb(255 255 255 / 18%);
+    }
+
+    .persona-label {
+      display: block;
+      margin-bottom: 4px;
+      color: #8ce0d4;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .persona p { margin: 0; color: #f3f7fa; }
+
+    main { padding: 34px 48px 40px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .target-label {
+      padding: 6px 10px;
+      border: 1px solid #b9ded8;
+      border-radius: 999px;
+      background: var(--teal-light);
+      color: #176861;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .timeline::before {
+      position: absolute;
+      top: 20px;
+      right: 7%;
+      left: 7%;
+      height: 2px;
+      background: linear-gradient(90deg, #43b9a7, #9bb9d8);
+      content: "";
+    }
+
+    .stage {
+      position: relative;
+      padding: 0 16px 17px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+
+    .stage-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      margin-bottom: 13px;
+    }
+
+    .number {
+      z-index: 1;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 4px solid white;
+      border-radius: 50%;
+      background: var(--teal);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 0 0 1px #b7ddd7;
+    }
+
+    .stage:nth-child(2) .number { background: #137f8c; }
+    .stage:nth-child(3) .number { background: #357da0; }
+    .stage:nth-child(4) .number { background: var(--blue); }
+
+    .stage h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .field { margin-top: 13px; }
+
+    .field-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .field p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .benefit {
+      margin-top: 13px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--teal-light);
+      color: #145d59;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .benefit span {
+      color: #46837d;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pain {
+      margin-top: 13px;
+      padding: 10px;
+      border-left: 3px solid #e6a14e;
+      border-radius: 0 8px 8px 0;
+      background: var(--amber-light);
+      color: #70400d;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .pain .field-label { color: var(--amber); }
+
+    .advantages {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: center;
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-radius: 15px;
+      background: #edf3fa;
+    }
+
+    .advantages h2 { margin-bottom: 12px; }
+
+    .advantage-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .advantage-list li {
+      padding-left: 13px;
+      border-left: 2px solid #6f9cc7;
+      color: #33475e;
+      font-size: 12px;
+    }
+
+    .advantage-list strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .crisis {
+      max-width: 205px;
+      padding: 13px 15px;
+      border: 1px solid #e4c9a6;
+      border-radius: 11px;
+      background: #fff9f0;
+      color: #70400d;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .crisis strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #8d4e08;
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 0 48px 26px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 900px) {
+      .page { width: min(720px, calc(100% - 28px)); margin: 14px auto; }
+      .hero, main { padding-right: 28px; padding-left: 28px; }
+      .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .timeline::before { display: none; }
+      .advantages { grid-template-columns: 1fr; }
+      .crisis { max-width: none; }
+      footer { padding-right: 28px; padding-left: 28px; }
+    }
+
+    @media (max-width: 560px) {
+      .hero, main { padding: 26px 20px; }
+      .persona { grid-template-columns: 1fr; gap: 12px; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .timeline, .advantage-list { grid-template-columns: 1fr; }
+      .stage { padding: 0 15px 16px; }
+      .advantages { padding: 18px; }
+      footer { padding: 0 20px 22px; }
+    }
+
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { background: white; }
+      .page { width: 100%; margin: 0; border: 0; box-shadow: none; }
+      .hero { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .stage, .advantages, .benefit, .pain { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">RouteLogic · Future-state experience</p>
+      <h1>From stale routes to confident coordination</h1>
+      <p class="subtitle">A target journey designed to make everyday dispatch work fast, dependable, and clear.</p>
+      <div class="persona">
+        <div>
+          <span class="persona-label">Persona</span>
+          <p>Dispatcher coordinating routes and monitoring drivers across a mid-size delivery fleet.</p>
+        </div>
+        <div>
+          <span class="persona-label">Goal</span>
+          <p>Get route changes to drivers promptly and trust the dashboard to reflect their current status.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="section-heading">
+        <h2>Four stages · target state</h2>
+        <span class="target-label">Future state · aspiration, not current capability</span>
+      </div>
+
+      <section class="timeline" aria-label="Four-stage future-state dispatcher journey">
+        <article class="stage">
+          <div class="stage-top">
+            <span class="number">01</span>
+            <h3>Dispatch</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">User Action</span>
+            <p>Assign or reassign a route</p>
+            <div class="benefit"><span>Action → Benefit</span><br>Assign a route → Give the driver a clear, current plan.</div>
+          </div>
+          <div class="field">
+            <span class="field-label">Internal State</span>
+            <p>Latest route is saved as the shared source of truth.</p>
+          </div>
+          <div class="pain">
+            <span class="field-label">Pain Point Addressed</span>
+            Stale route information can send a driver the wrong way.
+          </div>
+        </article>
+
+        <article class="stage">
+          <div class="stage-top">
+            <span class="number">02</span>
+            <h3>Route handoff</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">User Action</span>
+            <p>Send an updated route to the driver</p>
+            <div class="benefit"><span>Action → Benefit</span><br>Send a route change → Show updated instructions promptly.</div>
+          </div>
+          <div class="field">
+            <span class="field-label">Internal State</span>
+            <p>Driver and dispatcher views reflect the same route change.</p>
+          </div>
+          <div class="pain">
+            <span class="field-label">Pain Point Addressed</span>
+            Route changes currently take 8–15 minutes to appear for drivers.
+          </div>
+        </article>
+
+        <article class="stage">
+          <div class="stage-top">
+            <span class="number">03</span>
+            <h3>Delivery execution</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">User Action</span>
+            <p>Driver follows the current route</p>
+            <div class="benefit"><span>Action → Benefit</span><br>Follow updated instructions → Continue deliveries with current route information.</div>
+          </div>
+          <div class="field">
+            <span class="field-label">Internal State</span>
+            <p>Route and stop progress stay aligned for both roles.</p>
+          </div>
+          <div class="pain">
+            <span class="field-label">Pain Point Addressed</span>
+            Dispatchers currently use WhatsApp as their real coordination system.
+          </div>
+        </article>
+
+        <article class="stage">
+          <div class="stage-top">
+            <span class="number">04</span>
+            <h3>Live coordination</h3>
+          </div>
+          <div class="field">
+            <span class="field-label">User Action</span>
+            <p>Review current stop statuses and coordinate</p>
+            <div class="benefit"><span>Action → Benefit</span><br>Review current statuses → Spot completed and outstanding work sooner.</div>
+          </div>
+          <div class="field">
+            <span class="field-label">Internal State</span>
+            <p>Dashboard shows timely driver status updates.</p>
+          </div>
+          <div class="pain">
+            <span class="field-label">Pain Point Addressed</span>
+            Completed stops can remain “in progress” on the dashboard.
+          </div>
+        </article>
+      </section>
+
+      <section class="advantages" aria-labelledby="advantages-title">
+        <div>
+          <h2 id="advantages-title">Why this beats the manual workaround</h2>
+          <ol class="advantage-list">
+            <li><strong>One shared operational view</strong>Route and status information stay together instead of splitting across RouteLogic and WhatsApp.</li>
+            <li><strong>Faster coordination</strong>Timely route updates reduce waiting and uncertainty from messaging drivers manually.</li>
+            <li><strong>Less reconciliation</strong>Dispatchers can use current dashboard information instead of cross-checking separate channels.</li>
+          </ol>
+        </div>
+        <aside class="crisis">
+          <strong>Business stakes</strong>
+          External workarounds weaken adoption and trust as renewal risk rises and an enterprise customer evaluates a simpler competitor.
+        </aside>
+      </section>
+    </main>
+    <footer>Target experience grounded in the dispatcher interview and reported synchronization issues; outcomes are aspirational and require validation.</footer>
+  </div>
+</body>
+</html>
