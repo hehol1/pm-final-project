@@ -6,18 +6,21 @@
 
 ## High-level product roadmap
 
-_Future direction, key milestones, and phased execution over time._
+**RouteLogic Velocity:** Help fleet coordinators share correct route changes promptly and reduce reliance on external workarounds. The proposed pilot target is to make at least 99% of submitted route changes visible to the assigned driver in under 15 seconds, without reducing assignment accuracy. The threshold is not user-validated.
 
-_____
+- **Now — four-week pilot, three accounts:** B2 Smart Daily Report Auto-Fill and B6 Driver Alert Notifications. B2 addresses reporting time separately; B6 supports driver awareness but does not by itself fix route synchronization.
+- **Next — planned weeks 5–8:** B1 One-Click Compliance Checklist and B4 Mobile-First Coordinator Dashboard, subject to pilot results and capacity.
+- **Later:** B5 Step Progress Indicator.
+- **Cut from this roadmap:** B3 Shift Handoff Wizard, B7 Contextual AI ETA Display, B8 Fleet Analytics Manager View, B9 Compliance Audit Trail Export, and B10 In-App Coordinator Training. Assess any legal obligations for B9 separately.
+
+[Interactive roadmap](velocity-roadmap.html)
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
-
-_____
+**B6 Driver Alert Notifications:** Notify the assigned driver of a route change and make the correct current route available. Distinguish pending, failed, delivered, and driver-confirmed states; never present a stale route as current. Investigate and address synchronization delays as a dependency of the route-visibility target.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+[Driver alert prototype](driver-alert-prototype.html) — a simulation of coordinator reassignment, driver alerts and confirmation, not a production synchronization implementation.
