@@ -1,14 +1,26 @@
-# PRD & Prototype Sprint
+## Your strategic anchors
+- **Persona (M2), who are you solving for?:** A coordinator or dispatcher managing routes and monitoring drivers across a mid-size delivery fleet.
+- **Primary success metric (M3), your leading indicator:** Percentage of route changes visible to the assigned driver within 5 seconds of submission. Proposed target: at least 99% of submitted changes.
+- **Moment of misery (M2), the specific friction blocking the goal:** A dispatcher reassigns a route, but the driver doesn’t see it for 8–15 minutes and may drive the wrong way. The team relies on a WhatsApp group as “the real system.”
+- **Guardrail metric (M3), what must not drop or break:** Route-change accuracy—the percentage of applied changes that match the dispatcher’s intended assignment. It must not decline as updates become faster; establish a baseline and acceptance threshold before the pilot.
 
-> **Module 4 · Lab 2.** Repo file `04-roadmap/prd-and-prototype.md` — part of your submission.
-> Do the lab in the **Module 4 · Exercise 2 Guide** (linked from the Module 4 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It deepens the top feature from your `roadmap-prd-prototype.md` and feeds the **Roadmap, PRD & Prototype** slide of your Module 6 deck.
+## Scan the backlog & set a human baseline
+- **My instinctive “quick wins” before touching the AI (2 to 3 feature IDs + why):** B1: This is the biggest gap today that there is gap from the coordinator to send out information to driver.
 
-## Responses
+B4: simplify the tool so people want to use it
 
-- **The "Now" feature I'm scoping (name + one-line core description):** _(not filled in)_
-- **My finalized Must-Haves (after overriding the AI):** _(not filled in)_
-- **What I demoted from Must → Should/Won't, and why:** _(not filled in)_
-- **One thing my PRD makes explicit that a vague brief would have missed:** _(not filled in)_
-- **Where the prototype revealed a gap in my PRD logic (what I updated):** _(not filled in)_
-- **My shareable prototype URL:** _(not filled in)_
+B6: notify directly when there is an update
+
+## Audit, override & decide
+- **Where did you override the AI? (feature + old vs. new score + why):** B1 — Compliance Checklist  2 → 5  It addresses the largest measured workflow time gap: 14.6 minutes versus a 3-minute benchmark.  B4 — Coordinator Dashboard  2 → 4  A simpler interface could make core work easier and encourage use.  B6 — Driver Alerts  3 → 5  Notifications could make drivers aware of route changes sooner.
+- **Did the AI over-value a Sales/Eng request your M2 interviews don’t support?:** No. The AI gave the Sales-requested Fleet Analytics Manager View (B8) a Value score of 1, because it serves managers rather than the dispatcher’s core friction. None of the listed features was identified as an Engineering request.
+- **Did it underweight something your M3 cohort/funnel data strongly supports?:** Yes. The AI scored B1 — One-Click Compliance Checklist at 2 for Value, even though M3 shows a major coordinator bottleneck: compliance checks take 14.6 minutes versus a 3-minute benchmark, and workflow completion falls from 71% at route assignment to 48% at compliance checks.The low score was consistent with the chosen route-visibility metric, but it underweighted the broader compliance pain shown in the data.
+
+## Generate your interactive roadmap
+- **My “Now” lane (this sprint), the 2 to 3 quick wins I’ll build first:** B2: Smart Daily Report Auto-Fill
+Give coordinators time back by reducing manual reporting; potential benefits for drivers still need validation.
+
+B6: Driver Alert Notifications
+Bring route changes to drivers' attention sooner, helping teams coordinate with greater confidence.
+- **What I cut, and the “no” I’m protecting the scope from:** I deferred B3, B5, B7, B8, B9, and B10 to protect the four-week pilot from extra handoff, navigation, AI, reporting, export, and training work. I’ll assess any legal requirement for B9 separately.
+- **Prototype/roadmap screenshot link (paste into your deliverables):** https://github.com/hehol1/pm-final-project/blob/main/04-roadmap/velocity-roadmap.html
