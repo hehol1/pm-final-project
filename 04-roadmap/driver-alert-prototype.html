@@ -45,6 +45,17 @@
     .metric { padding: 10px; background: #f1f6f8; border-radius: 7px; font-size: 12px; color: #536978; }
     .metric strong { display: block; color: #173c48; font-size: 19px; }
     .small { font-size: 12px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); gap: 18px; align-items: start; }
+    .workspace .layout { grid-template-columns: 1fr; }
+    .phone-column { min-width: 0; }
+    .phone-heading { margin: 0 0 10px; font-size: 14px; }
+    .phone { padding: 12px; border: 5px solid #243b49; border-radius: 30px; background: #e9f1f3; box-shadow: 0 8px 20px #173c4820; }
+    .phone-screen { min-height: 430px; max-height: 650px; overflow-y: auto; padding: 16px; border-radius: 18px; background: #fff; }
+    .phone-top { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #dce5ed; color: #087e78; font-size: 12px; font-weight: 750; }
+    .phone .label { margin-top: 14px; }
+    .phone .box { overflow-wrap: anywhere; }
+    .phone .list-button { white-space: normal; }
+    @media (max-width: 800px) { .workspace { grid-template-columns: 1fr; } .phone-column { width: min(100%, 380px); } }
     @media (max-width: 700px) { main { padding: 16px; } .layout { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr; } }
   </style>
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
@@ -99,10 +110,12 @@
         const now = Date.now();
         const event = {
           id: events.length + 1, driver, routeId: selectedRoute.id, submittedAt: now,
-          visibleAt: null, actualDriver: null, actualRoute: null, status: "pending"
+          visibleAt: null, confirmedAt: null, actualDriver: null, actualRoute: null, status: "pending"
         };
         setEvents([event, ...events]);
         setReviewing(false);
+        setDriverView(driver);
+        setOpenedAlert(null);
         setStatusMessage("Reassignment submitted. Delivery is pending.");
         setScreen("confirmation");
       }
@@ -125,6 +138,19 @@
         if (!latest || latest.status !== "failed") return;
         setEvents(events.map(event => event.id === latest.id ? { ...event, status: "pending" } : event));
         setStatusMessage("Delivery is pending again. The original submission time is retained.");
+      }
+
+      function confirmRoute() {
+        if (!safeRoute || !currentForDriver || currentForDriver.confirmedAt !== null) return;
+        const eventId = currentForDriver.id;
+        setEvents(previous => {
+          const current = previous.find(event => event.driver === driverView);
+          const latestAssignment = previous.find(event => event.routeId === safeRoute.id);
+          if (!current || current.id !== eventId || !latestAssignment || latestAssignment.id !== eventId ||
+              current.status !== "delivered" || current.confirmedAt !== null ||
+              current.actualDriver !== driverView || current.actualRoute !== safeRoute.id) return previous;
+          return previous.map(event => event.id === eventId ? { ...event, confirmedAt: Date.now() } : event);
+        });
       }
 
       function dispatchScreen() {
@@ -157,9 +183,12 @@
       }
 
       function driverScreen() {
-        return h("div", { className: "layout" },
-          h("section", { className: "panel" },
-            h("h2", null, "Driver route updates"),
+        return h("aside", { className: "phone-column", "aria-label": "Interactive driver mobile simulation" },
+          h("h2", { className: "phone-heading" }, "Driver mobile simulation"),
+          h("div", { className: "phone" },
+           h("section", { className: "phone-screen" },
+            h("div", { className: "phone-top" }, h("span", null, "RouteLogic"), h("span", null, "SIMULATION")),
+            h("h3", { style: { marginTop: "16px" } }, "Driver route updates"),
             h("label", { className: "label", htmlFor: "driver-view" }, "Simulated driver"),
             h("select", { id: "driver-view", value: driverView, onChange: e => { setDriverView(e.target.value); setOpenedAlert(null); } },
               drivers.map(name => h("option", { key: name, value: name }, name))),
@@ -174,12 +203,13 @@
                 h("p", null, h("strong", null, "Driver: "), driverView),
                 h("p", null, h("strong", null, "Route: "), safeRoute.id + " · " + safeRoute.name),
                 h("ol", null, safeRoute.stops.map(stop => h("li", { key: stop }, stop))),
-                opened.id !== currentForDriver.id && h("p", null, "A newer assignment is shown instead of the older alert."))
+                opened.id !== currentForDriver.id && h("p", null, "A newer assignment is shown instead of the older alert."),
+                currentForDriver.confirmedAt !== null
+                  ? h("p", null, h("strong", null, "You confirmed this route update."))
+                  : h("button", { className: "primary", onClick: confirmRoute }, "Confirm route update"))
               : h("div", { className: "box warning", role: "alert" },
-                "Current route unavailable or changed. Do not rely on this older alert; contact your coordinator."))),
-          h("aside", { className: "panel" },
-            h("h3", null, "Driver safety"),
-            h("p", { className: "muted" }, "An alert never presents a stale or unverified route as current. A delivered alert does not mean the driver has read it.")));
+                "Current route unavailable or changed. Do not rely on this older alert; contact your coordinator.")),
+            h("p", { className: "muted small" }, "Simulated alerts only. A delivered alert does not mean the driver has read it."))));
       }
 
       function confirmationScreen() {
@@ -191,11 +221,13 @@
               : h(React.Fragment, null,
                 h("p", null, h("strong", null, latest.routeId), " → ", latest.driver),
                 h("span", { className: "badge " + latest.status },
-                  latest.status === "delivered" ? "Delivered to app" : latest.status === "failed" ? "Failed / delayed" : "Pending"),
+                  latest.confirmedAt !== null ? "Confirmed by driver" : latest.status === "delivered" ? "Delivered to app" : latest.status === "failed" ? "Failed / delayed" : "Pending"),
                 h("div", { className: "box " + (latest.status === "delivered" ? "success" : latest.status === "failed" ? "error" : "warning"), role: "status" },
                   statusMessage,
                   h("p", null, "Elapsed at last interaction: " + (elapsed / 1000).toFixed(1) + " seconds."),
-                  latest.status === "delivered" && h("p", null, "Available in the app; driver reading is not confirmed.")),
+                  latest.status === "delivered" && h("p", null, latest.confirmedAt !== null
+                    ? latest.driver + " confirmed this route update."
+                    : "Available in the app; driver confirmation is pending.")),
                 h("h3", { style: { marginTop: "20px" } }, "Simulation controls"),
                 h("p", { className: "muted" }, "Choose an outcome. No real notification or route change is sent."),
                 h("div", { className: "actions" },
@@ -218,7 +250,14 @@
         h("nav", { "aria-label": "Prototype screens" },
           [["dispatch", "1. Coordinator"], ["driver", "2. Driver"], ["confirmation", "3. Confirmation"]].map(([id, label]) =>
             h("button", { key: id, className: screen === id ? "active" : "", "aria-current": screen === id ? "page" : undefined, onClick: () => setScreen(id) }, label))),
-        screen === "dispatch" ? dispatchScreen() : screen === "driver" ? driverScreen() : confirmationScreen());
+        h("div", { className: "workspace" },
+          h("div", null, screen === "dispatch" ? dispatchScreen() : screen === "driver"
+            ? h("section", { className: "panel" },
+                h("h2", null, "Driver experience"),
+                h("p", { className: "muted" }, "Use the mobile simulation beside this panel to select a driver, open an alert, and read the updated route."),
+                h("p", { className: "muted" }, "To send an alert, submit a reassignment and simulate delivery on the confirmation screen."))
+            : confirmationScreen()),
+          driverScreen()));
     }
 
     ReactDOM.createRoot(document.getElementById("root")).render(h(App));
