@@ -1,6 +1,6 @@
 ## Your strategic anchors
 - **Persona (M2), who are you solving for?:** A coordinator or dispatcher managing routes and monitoring drivers across a mid-size delivery fleet.
-- **Primary success metric (M3), your leading indicator:** Percentage of route changes visible to the assigned driver within 5 seconds of submission. Proposed target: at least 99% of submitted changes.
+- **Primary success metric (M3), your leading indicator:** Percentage of submitted route changes visible to the assigned driver in under 15 seconds. Proposed target: at least 99% of submitted changes.
 - **Moment of misery (M2), the specific friction blocking the goal:** A dispatcher reassigns a route, but the driver doesn’t see it for 8–15 minutes and may drive the wrong way. The team relies on a WhatsApp group as “the real system.”
 - **Guardrail metric (M3), what must not drop or break:** Route-change accuracy—the percentage of applied changes that match the dispatcher’s intended assignment. It must not decline as updates become faster; establish a baseline and acceptance threshold before the pilot.
 

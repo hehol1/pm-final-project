@@ -81,7 +81,7 @@
 
       const selectedRoute = routes.find(route => route.id === routeId);
       const latest = events[0];
-      const withinFiveSeconds = events.filter(event => event.visibleAt !== null && event.visibleAt - event.submittedAt <= 5000).length;
+      const underFifteenSeconds = events.filter(event => event.visibleAt !== null && event.visibleAt - event.submittedAt < 15000).length;
       const delivered = events.filter(event => event.visibleAt !== null);
       const accurate = delivered.filter(event => event.actualDriver === event.driver && event.actualRoute === event.routeId).length;
       const alerts = events.filter(event => event.status === "delivered" && event.driver === driverView);
@@ -207,10 +207,10 @@
             h("h3", null, "Prototype measurements"),
             h("div", { className: "metrics" },
               h("div", { className: "metric" }, h("strong", null, events.length), "Submitted"),
-              h("div", { className: "metric" }, h("strong", null, events.length ? Math.round(withinFiveSeconds / events.length * 100) + "%" : "—"), "Visible within 5s"),
+              h("div", { className: "metric" }, h("strong", null, events.length ? Math.round(underFifteenSeconds / events.length * 100) + "%" : "—"), "Visible in under 15s"),
               h("div", { className: "metric" }, h("strong", null, delivered.length ? Math.round(accurate / delivered.length * 100) + "%" : "—"), "Applied accurately")),
-            h("p", { className: "muted small" }, "The five-second denominator includes all submissions, including pending and failed changes. Accuracy uses simulated applied changes only."),
-            h("p", { className: "muted small" }, "Production target: 99% visible within five seconds; accuracy must not decline. Prototype timings do not establish production performance.")));
+            h("p", { className: "muted small" }, "The under-15-second denominator includes all submissions, including pending and failed changes. Accuracy uses simulated applied changes only."),
+            h("p", { className: "muted small" }, "Proposed pilot target: 99% visible in under 15 seconds; accuracy must not decline. Prototype timings do not establish production performance.")));
       }
 
       return h(React.Fragment, null,
