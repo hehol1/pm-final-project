@@ -18,7 +18,7 @@ B6: notify directly when there is an update
 
 ## Generate your interactive roadmap
 - **My “Now” lane (this sprint), the 2 to 3 quick wins I’ll build first:** B2: Smart Daily Report Auto-Fill
-Give coordinators time back by reducing manual reporting; potential benefits for drivers still need validation.
+Give coordinators time back by reducing manual reporting
 
 B6: Driver Alert Notifications
 Bring route changes to drivers' attention sooner, helping teams coordinate with greater confidence.
