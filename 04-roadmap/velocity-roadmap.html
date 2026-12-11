@@ -299,12 +299,12 @@
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B2</span><span class="badge major">Major Project</span></div>
             <h3>Smart Daily Report Auto-Fill</h3>
-            <p>Give coordinators time back by reducing manual reporting; potential benefits for drivers still need validation.</p>
+            <p>Simplify daily reporting and give coordinators time back with AI-pre-filled reports they can review and submit in one click.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B6</span><span class="badge quick">Quick Win</span></div>
             <h3>Driver Alert Notifications</h3>
-            <p>Bring route changes to drivers' attention sooner, helping teams coordinate with greater confidence.</p>
+            <p>Bring route changes to drivers' attention sooner, helping dispatchers keep deliveries moving in the right direction.</p>
           </article>
         </div>
       </section>
@@ -318,12 +318,12 @@
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B1</span><span class="badge major">Major Project</span></div>
             <h3>One-Click Compliance Checklist</h3>
-            <p>Give coordinators a simpler way to complete compliance checks, which currently take 14.6 minutes versus a 3-minute benchmark.</p>
+            <p>Make compliance simpler and give coordinators time back from a task that takes 14.6 minutes versus a 3-minute benchmark.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B4</span><span class="badge major">Major Project</span></div>
             <h3>Mobile-First Coordinator Dashboard</h3>
-            <p>Put essential tasks within easier reach, making everyday coordination simpler and encouraging adoption.</p>
+            <p>Bring essential tasks within easier reach, making everyday coordination simpler and encouraging adoption.</p>
           </article>
         </div>
       </section>
@@ -337,7 +337,7 @@
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B5</span><span class="badge fill">Fill-In</span></div>
             <h3>Step Progress Indicator</h3>
-            <p>Make workflow progress easier to follow, while recognizing that this does not speed up route updates.</p>
+            <p>Give coordinators a clearer view of their progress, making the dispatch workflow easier to navigate.</p>
           </article>
         </div>
       </section>
@@ -354,27 +354,27 @@
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B3</span><span class="badge sinker">Time Sinker</span></div>
             <h3>Shift Handoff Wizard</h3>
-            <p>May improve shift coordination, but does not directly accelerate route updates.</p>
+            <p>Could make shift transitions smoother, but is deferred because it does not directly accelerate route updates.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B7</span><span class="badge sinker">Time Sinker</span></div>
             <h3>Contextual AI ETA Display</h3>
-            <p>Surfaces predictions without solving stale route assignments.</p>
+            <p>Could put predictive ETAs within reach, but is deferred because it does not resolve stale route assignments.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B8</span><span class="badge sinker">Time Sinker</span></div>
             <h3>Fleet Analytics Manager View</h3>
-            <p>Serves management reporting rather than the coordinator’s immediate friction.</p>
+            <p>Could give managers deeper fleet insights, but is deferred to focus on coordinators' immediate needs.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B9</span><span class="badge sinker">Time Sinker</span></div>
             <h3>Compliance Audit Trail Export</h3>
-            <p>Supports audits but does not improve route-change visibility; assess legal obligations separately.</p>
+            <p>Could simplify audit preparation, but is deferred from this initiative; legal obligations require separate assessment.</p>
           </article>
           <article class="card feature">
             <div class="card-top"><span class="feature-id">B10</span><span class="badge sinker">Time Sinker</span></div>
             <h3>In-App Coordinator Training</h3>
-            <p>May help onboarding, but cannot remove a synchronization delay.</p>
+            <p>Could help new coordinators get up to speed, but is deferred because training cannot fix synchronization delays.</p>
           </article>
         </div>
       </details>
@@ -390,6 +390,7 @@
     const cutList = document.getElementById("cut-list");
     const noResults = document.getElementById("no-results");
     let cutWasOpen = cutList.open;
+    let searching = false;
 
     search.addEventListener("input", () => {
       const query = search.value.trim().toLowerCase();
@@ -401,17 +402,16 @@
         if (match) matches += 1;
       });
 
-      if (query) {
+      if (query && !searching) {
+        cutWasOpen = cutList.open;
+        searching = true;
         cutList.open = true;
-      } else {
+      } else if (!query && searching) {
+        searching = false;
         cutList.open = cutWasOpen;
       }
 
       noResults.hidden = matches !== 0;
-    });
-
-    cutList.addEventListener("toggle", () => {
-      if (!search.value.trim()) cutWasOpen = cutList.open;
     });
   </script>
 </body>
