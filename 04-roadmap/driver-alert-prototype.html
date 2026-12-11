@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RouteLogic Velocity · Driver Alert Prototype</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #17283b; background: #f3f6f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { background: #102c3b; color: #fff; padding: 22px 24px; }
+    header div, main { max-width: 1050px; margin: auto; }
+    header p { color: #b7d8d6; margin: 4px 0 0; font-size: 14px; }
+    h1 { margin: 0; font-size: 24px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    p { line-height: 1.5; }
+    main { padding: 24px; }
+    .notice { padding: 13px 15px; border: 1px solid #c8dce2; border-radius: 9px; background: #eef7f7; font-size: 14px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    button, select { font: inherit; }
+    button { padding: 10px 14px; border: 1px solid #b9c9d2; border-radius: 7px; background: white; color: #173c48; cursor: pointer; font-weight: 650; }
+    button:hover:not(:disabled) { background: #eaf5f3; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #36a99c; outline-offset: 2px; }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    button.active, button.primary { background: #087e78; color: white; border-color: #087e78; }
+    button.danger { color: #903e26; border-color: #dbb2a5; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+    .panel { padding: 22px; background: white; border: 1px solid #dce5ed; border-radius: 12px; }
+    .muted { color: #566a7b; font-size: 14px; }
+    .label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 700; }
+    select { width: 100%; padding: 10px; background: white; border: 1px solid #b9c9d2; border-radius: 7px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .box { margin-top: 16px; padding: 14px; border: 1px solid #dce5ed; border-radius: 8px; background: #f8fafb; }
+    .box p { margin: 6px 0; }
+    .warning { background: #fff6e8; border-color: #ebc785; color: #714813; }
+    .error { background: #fff1ee; border-color: #e6b5aa; color: #833a2a; }
+    .success { background: #eaf8f1; border-color: #a9d8bd; color: #175c3b; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 750; background: #e9f0f3; color: #415665; }
+    .badge.delivered { background: #ddf5e8; color: #175c3b; }
+    .badge.failed { background: #fff0e8; color: #833a2a; }
+    ul, ol { padding-left: 21px; line-height: 1.6; }
+    .list-button { display: block; width: 100%; margin-top: 8px; text-align: left; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .metric { padding: 10px; background: #f1f6f8; border-radius: 7px; font-size: 12px; color: #536978; }
+    .metric strong { display: block; color: #173c48; font-size: 19px; }
+    .small { font-size: 12px; }
+    @media (max-width: 700px) { main { padding: 16px; } .layout { grid-template-columns: 1fr; } .metrics { grid-template-columns: 1fr; } }
+  </style>
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RouteLogic Velocity</h1>
+      <p>Driver alert prototype · Fleet coordinator</p>
+    </div>
+  </header>
+  <main>
+    <div id="root"><p>Loading prototype. React requires an internet connection.</p></div>
+  </main>
+  <script>
+    const h = React.createElement;
+    const { useState } = React;
+    const drivers = ["Diego", "Elena", "Sam"];
+    const routes = [
+      { id: "R-104", name: "North deliveries", stops: ["Market Street", "Harbor Road", "Oak Avenue"] },
+      { id: "R-207", name: "West deliveries", stops: ["Park Lane", "Hill Street", "Station Road"] }
+    ];
+
+    function App() {
+      const [screen, setScreen] = useState("dispatch");
+      const [driver, setDriver] = useState("");
+      const [routeId, setRouteId] = useState("");
+      const [reviewing, setReviewing] = useState(false);
+      const [events, setEvents] = useState([]);
+      const [driverView, setDriverView] = useState("Diego");
+      const [openedAlert, setOpenedAlert] = useState(null);
+      const [statusMessage, setStatusMessage] = useState("");
+
+      const selectedRoute = routes.find(route => route.id === routeId);
+      const latest = events[0];
+      const withinFiveSeconds = events.filter(event => event.visibleAt !== null && event.visibleAt - event.submittedAt <= 5000).length;
+      const delivered = events.filter(event => event.visibleAt !== null);
+      const accurate = delivered.filter(event => event.actualDriver === event.driver && event.actualRoute === event.routeId).length;
+      const alerts = events.filter(event => event.status === "delivered" && event.driver === driverView);
+      const opened = events.find(event => event.id === openedAlert && event.driver === driverView);
+      const currentForDriver = events.find(event => event.driver === driverView);
+      const latestForRoute = opened && events.find(event => event.routeId === opened.routeId);
+      const safeRoute = opened && currentForDriver && currentForDriver.status === "delivered" &&
+        latestForRoute && latestForRoute.id === currentForDriver.id &&
+        currentForDriver.actualDriver === driverView && currentForDriver.actualRoute === currentForDriver.routeId
+        ? routes.find(route => route.id === currentForDriver.routeId)
+        : null;
+
+      function submit() {
+        if (!driver || !selectedRoute) return;
+        const now = Date.now();
+        const event = {
+          id: events.length + 1, driver, routeId: selectedRoute.id, submittedAt: now,
+          visibleAt: null, actualDriver: null, actualRoute: null, status: "pending"
+        };
+        setEvents([event, ...events]);
+        setReviewing(false);
+        setStatusMessage("Reassignment submitted. Delivery is pending.");
+        setScreen("confirmation");
+      }
+
+      function simulate(outcome) {
+        if (!latest || latest.status !== "pending") return;
+        const now = Date.now();
+        const updated = outcome === "delivered"
+          ? { ...latest, status: "delivered", visibleAt: now, actualDriver: latest.driver, actualRoute: latest.routeId }
+          : { ...latest, status: "failed" };
+        setEvents(events.map(event => event.id === latest.id ? updated : event));
+        setStatusMessage(outcome === "delivered"
+          ? "The correct route is available in the driver's simulated app."
+          : outcome === "mismatch"
+            ? "Assignment mismatch detected. Delivery was blocked; follow up with the driver."
+            : "Delivery failed or was delayed. Follow up with the driver.");
+      }
+
+      function retry() {
+        if (!latest || latest.status !== "failed") return;
+        setEvents(events.map(event => event.id === latest.id ? { ...event, status: "pending" } : event));
+        setStatusMessage("Delivery is pending again. The original submission time is retained.");
+      }
+
+      function dispatchScreen() {
+        return h("div", { className: "layout" },
+          h("section", { className: "panel" },
+            h("h2", null, "Reassign a route"),
+            h("p", { className: "muted" }, "Select the route and driver, then review the assignment before sending."),
+            h("label", { className: "label", htmlFor: "route" }, "Route"),
+            h("select", { id: "route", value: routeId, onChange: e => { setRouteId(e.target.value); setReviewing(false); } },
+              h("option", { value: "" }, "Select a route"),
+              routes.map(route => h("option", { key: route.id, value: route.id }, route.id + " · " + route.name))),
+            h("label", { className: "label", htmlFor: "driver" }, "Assigned driver"),
+            h("select", { id: "driver", value: driver, onChange: e => { setDriver(e.target.value); setReviewing(false); } },
+              h("option", { value: "" }, "Select a driver"),
+              drivers.map(name => h("option", { key: name, value: name }, name))),
+            h("div", { className: "actions" },
+              h("button", { className: "primary", disabled: !driver || !selectedRoute, onClick: () => setReviewing(true) }, "Review reassignment")),
+            reviewing && h("div", { className: "box" },
+              h("h3", null, "Review assignment"),
+              h("p", null, h("strong", null, "Route: "), selectedRoute.id + " · " + selectedRoute.name),
+              h("p", null, h("strong", null, "Driver: "), driver),
+              h("p", { className: "muted" }, "Stops: " + selectedRoute.stops.join(", ")),
+              h("div", { className: "actions" },
+                h("button", { className: "primary", onClick: submit }, "Confirm reassignment"),
+                h("button", { onClick: () => setReviewing(false) }, "Cancel")))),
+          h("aside", { className: "panel" },
+            h("h3", null, "Prototype scenario"),
+            h("p", { className: "muted" }, "A coordinator changes an assignment. The driver receives a simulated alert only when the correct route is available."),
+            h("p", { className: "muted" }, "After submitting, use the confirmation screen to simulate delivery or failure.")));
+      }
+
+      function driverScreen() {
+        return h("div", { className: "layout" },
+          h("section", { className: "panel" },
+            h("h2", null, "Driver route updates"),
+            h("label", { className: "label", htmlFor: "driver-view" }, "Simulated driver"),
+            h("select", { id: "driver-view", value: driverView, onChange: e => { setDriverView(e.target.value); setOpenedAlert(null); } },
+              drivers.map(name => h("option", { key: name, value: name }, name))),
+            h("h3", { style: { marginTop: "20px" } }, "Alerts"),
+            alerts.length === 0
+              ? h("p", { className: "muted" }, "No delivered route-change alerts for this driver.")
+              : alerts.map(alert => h("button", { key: alert.id, className: "list-button", onClick: () => setOpenedAlert(alert.id) },
+                "Route change · " + alert.routeId + " · Open updated route")),
+            opened && (safeRoute
+              ? h("div", { className: "box success", role: "status" },
+                h("h3", null, "Current assigned route"),
+                h("p", null, h("strong", null, "Driver: "), driverView),
+                h("p", null, h("strong", null, "Route: "), safeRoute.id + " · " + safeRoute.name),
+                h("ol", null, safeRoute.stops.map(stop => h("li", { key: stop }, stop))),
+                opened.id !== currentForDriver.id && h("p", null, "A newer assignment is shown instead of the older alert."))
+              : h("div", { className: "box warning", role: "alert" },
+                "Current route unavailable or changed. Do not rely on this older alert; contact your coordinator."))),
+          h("aside", { className: "panel" },
+            h("h3", null, "Driver safety"),
+            h("p", { className: "muted" }, "An alert never presents a stale or unverified route as current. A delivered alert does not mean the driver has read it.")));
+      }
+
+      function confirmationScreen() {
+        const elapsed = latest ? (latest.visibleAt === null ? Date.now() : latest.visibleAt) - latest.submittedAt : 0;
+        return h("div", { className: "layout" },
+          h("section", { className: "panel" },
+            h("h2", null, "Reassignment status"),
+            !latest ? h("p", { className: "muted" }, "No reassignment submitted yet.")
+              : h(React.Fragment, null,
+                h("p", null, h("strong", null, latest.routeId), " → ", latest.driver),
+                h("span", { className: "badge " + latest.status },
+                  latest.status === "delivered" ? "Delivered to app" : latest.status === "failed" ? "Failed / delayed" : "Pending"),
+                h("div", { className: "box " + (latest.status === "delivered" ? "success" : latest.status === "failed" ? "error" : "warning"), role: "status" },
+                  statusMessage,
+                  h("p", null, "Elapsed at last interaction: " + (elapsed / 1000).toFixed(1) + " seconds."),
+                  latest.status === "delivered" && h("p", null, "Available in the app; driver reading is not confirmed.")),
+                h("h3", { style: { marginTop: "20px" } }, "Simulation controls"),
+                h("p", { className: "muted" }, "Choose an outcome. No real notification or route change is sent."),
+                h("div", { className: "actions" },
+                  h("button", { className: "primary", disabled: latest.status !== "pending", onClick: () => simulate("delivered") }, "Simulate delivery"),
+                  h("button", { disabled: latest.status !== "pending", onClick: () => simulate("failed") }, "Simulate offline / failure"),
+                  h("button", { className: "danger", disabled: latest.status !== "pending", onClick: () => simulate("mismatch") }, "Simulate mismatch"),
+                  latest.status === "failed" && h("button", { onClick: retry }, "Retry simulation")))),
+          h("aside", { className: "panel" },
+            h("h3", null, "Prototype measurements"),
+            h("div", { className: "metrics" },
+              h("div", { className: "metric" }, h("strong", null, events.length), "Submitted"),
+              h("div", { className: "metric" }, h("strong", null, events.length ? Math.round(withinFiveSeconds / events.length * 100) + "%" : "—"), "Visible within 5s"),
+              h("div", { className: "metric" }, h("strong", null, delivered.length ? Math.round(accurate / delivered.length * 100) + "%" : "—"), "Applied accurately")),
+            h("p", { className: "muted small" }, "The five-second denominator includes all submissions, including pending and failed changes. Accuracy uses simulated applied changes only."),
+            h("p", { className: "muted small" }, "Production target: 99% visible within five seconds; accuracy must not decline. Prototype timings do not establish production performance.")));
+      }
+
+      return h(React.Fragment, null,
+        h("div", { className: "notice" }, h("strong", null, "Prototype only. "), "Local fixture data and simulated outcomes; no login, backend, or external data APIs."),
+        h("nav", { "aria-label": "Prototype screens" },
+          [["dispatch", "1. Coordinator"], ["driver", "2. Driver"], ["confirmation", "3. Confirmation"]].map(([id, label]) =>
+            h("button", { key: id, className: screen === id ? "active" : "", "aria-current": screen === id ? "page" : undefined, onClick: () => setScreen(id) }, label))),
+        screen === "dispatch" ? dispatchScreen() : screen === "driver" ? driverScreen() : confirmationScreen());
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+  </script>
+</body>
+</html>
